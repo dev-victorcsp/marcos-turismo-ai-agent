@@ -1,19 +1,54 @@
 # app/knowledge.py
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Este módulo é importado antes do load_dotenv() do agent.py,
+# então carrega o .env aqui também (não sobrescreve variáveis já definidas).
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PRIVATE_DATA_PATH = BASE_DIR / "data" / "business_data.md"
 EXAMPLE_DATA_PATH = BASE_DIR / "data" / "business_data.example.md"
+VALID_ENVS = {"dev", "prod"}
+
+
+def get_app_env() -> str:
+    """
+    Lê APP_ENV. Se ausente, assume 'prod' (fail closed: o padrão é o modo mais seguro).
+    Valor vazio ou desconhecido é erro, para um erro de digitação não passar despercebido.
+    """
+    app_env = os.getenv("APP_ENV", "prod").strip().lower()
+    if app_env not in VALID_ENVS:
+        raise RuntimeError(
+            f"APP_ENV inválido: {app_env!r}. Use um destes: {sorted(VALID_ENVS)}."
+        )
+    return app_env
 
 
 def load_business_data() -> str:
     """
-    Carrega os dados comerciais privados se existirem localmente;
-    caso contrário, utiliza o arquivo de exemplo (mock) para desenvolvimento/portfólio.
+    Usa os dados reais se existirem. O mock só é aceito em dev;
+    em prod, sem os dados reais, a aplicação se recusa a iniciar.
     """
-    target_path = PRIVATE_DATA_PATH if PRIVATE_DATA_PATH.exists() else EXAMPLE_DATA_PATH
+    app_env = get_app_env()
+
     # encoding="utf-8" é obrigatório no Windows para não corromper acentos (ç, ã, é)
-    return target_path.read_text(encoding="utf-8").strip()
+    if PRIVATE_DATA_PATH.exists():
+        business_data = PRIVATE_DATA_PATH.read_text(encoding="utf-8").strip()
+        if not business_data:
+            raise RuntimeError(f"{PRIVATE_DATA_PATH} existe, mas está vazio.")
+        return business_data
+
+    if app_env == "prod":
+        raise RuntimeError(
+            f"APP_ENV=prod, mas {PRIVATE_DATA_PATH} não existe. "
+            "Sem os preços reais, o agente não inicia."
+        )
+
+    print("[knowledge] AVISO: usando dados FICTÍCIOS (APP_ENV=dev).")
+    return EXAMPLE_DATA_PATH.read_text(encoding="utf-8").strip()
 
 
 def build_system_instruction() -> str:
