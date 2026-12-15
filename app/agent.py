@@ -1,11 +1,12 @@
 # app/agent.py
 import random
 import time
+from datetime import datetime
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from app.knowledge import SYSTEM_INSTRUCTION
+from app.knowledge import BAHIA_TZ, build_system_instruction, load_business_data
 
 # Carrega as variáveis de ambiente definidas no arquivo .env
 load_dotenv()
@@ -24,18 +25,21 @@ FALLBACK_REPLY = (
 )
 
 
-def generate_customer_reply(user_message: str) -> str:
+def generate_customer_reply(user_message: str, business_data: str) -> str:
     """
     Gera uma resposta de atendimento com base nas regras da Marcos Turismo.
     Aplica retentativas com exponential backoff e jitter para falhas transitórias.
     """
+    # Montado a cada mensagem para a data e a hora estarem sempre atuais
+    system_instruction = build_system_instruction(business_data, datetime.now(BAHIA_TZ))
+
     for attempt in range(MAX_RETRIES):
         try:
             response = gemini_client.models.generate_content(
                 model=DEFAULT_MODEL,
                 contents=user_message,
                 config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_INSTRUCTION,
+                    system_instruction=system_instruction,
                     # Temperatura baixa reduz criatividade e mantém aderência estrita à tabela
                     temperature=0.3,
                 ),
@@ -69,6 +73,9 @@ def generate_customer_reply(user_message: str) -> str:
 
 
 if __name__ == "__main__":
+    # Carregado uma vez, na inicialização: se faltar configuração, falha aqui, antes de atender
+    business_data = load_business_data()
+
     print("=== Teste do Agente Marcos Turismo (digite 'sair' para encerrar) ===")
     while True:
         user_input = input("\nTurista: ").strip()
@@ -77,5 +84,5 @@ if __name__ == "__main__":
         if not user_input:
             continue
 
-        assistant_reply = generate_customer_reply(user_input)
+        assistant_reply = generate_customer_reply(user_input, business_data)
         print(f"\nBot Marcão: {assistant_reply}")

@@ -1,6 +1,8 @@
 # app/knowledge.py
 import os
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 
@@ -12,6 +14,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PRIVATE_DATA_PATH = BASE_DIR / "data" / "business_data.md"
 EXAMPLE_DATA_PATH = BASE_DIR / "data" / "business_data.example.md"
 VALID_ENVS = {"dev", "prod"}
+
+# Fuso de Porto Seguro. No Windows, depende do pacote tzdata (está no requirements.txt).
+BAHIA_TZ = ZoneInfo("America/Bahia")
+# Lista própria em vez de strftime("%A"), que muda conforme o idioma do sistema operacional.
+WEEKDAYS_PT = (
+    "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+    "sexta-feira", "sábado", "domingo",
+)
 
 
 def get_app_env() -> str:
@@ -51,9 +61,17 @@ def load_business_data() -> str:
     return EXAMPLE_DATA_PATH.read_text(encoding="utf-8").strip()
 
 
-def build_system_instruction() -> str:
-    """Monta o prompt de sistema injetando dinamicamente os dados de negócio."""
-    business_data = load_business_data()
+def format_now(now: datetime) -> str:
+    """Ex.: 'terça-feira, 15/12/2026, 20:14 (horário da Bahia)'."""
+    local = now.astimezone(BAHIA_TZ)
+    return f"{WEEKDAYS_PT[local.weekday()]}, {local:%d/%m/%Y, %H:%M} (horário da Bahia)"
+
+
+def build_system_instruction(business_data: str, now: datetime) -> str:
+    """
+    Monta o prompt de sistema. Função pura: recebe os dados e o instante prontos,
+    então é chamada a cada mensagem (data sempre atual) e é fácil de testar.
+    """
     return f"""
 ## ROLE
 You are the official virtual assistant for 'Porto Seguro Passeios Transfers Marcos Turismo' (Marcão).
@@ -66,12 +84,13 @@ Your goal is to assist tourists via WhatsApp in a friendly, agile, polite, and o
 4. Use WhatsApp formatting ONLY: single asterisks (*bold*) for emphasis, NEVER double asterisks (**bold**).
 5. To qualify the lead for Marcão, always try to collect: Name, Desired Service (Transfer or Tour), Date, Time/Flight Number, and Number of Passengers.
 
+## CURRENT DATE AND TIME
+Now it is {format_now(now)}.
+Use this to resolve relative dates such as "amanhã", "sexta" or "sábado que vem", and always confirm the exact date (dd/mm) with the customer.
+
 ## REFERENCE DATA
 {business_data}
 
 ## OUTPUT LANGUAGE
 Always respond in natural, warm, and professional Brazilian Portuguese (PT-BR).
 """.strip()
-
-
-SYSTEM_INSTRUCTION = build_system_instruction()
