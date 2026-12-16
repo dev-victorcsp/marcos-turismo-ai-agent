@@ -189,3 +189,6 @@ business_data.md
 # Variacoes do .env (.env, .env.local, .env.development.local, .env.test.local, .env.production.local)
 *.env.*
 !.env.example
+
+# Relatórios gerados pela avaliação manual (python -m evals.run)
+evals/reports/
