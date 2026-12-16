@@ -5,12 +5,6 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from dotenv import load_dotenv
-
-# Este módulo é importado antes do load_dotenv() do agent.py,
-# então carrega o .env aqui também (não sobrescreve variáveis já definidas).
-load_dotenv()
-
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent

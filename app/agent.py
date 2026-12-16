@@ -1,4 +1,5 @@
 # app/agent.py
+import functools
 import logging
 import random
 import time
@@ -11,9 +12,6 @@ from google.genai import types
 from google.genai.errors import APIError
 
 from app.knowledge import BAHIA_TZ, build_system_instruction, load_business_data
-
-# Carrega as variáveis de ambiente definidas no arquivo .env
-load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +27,16 @@ BASE_DELAY_SECONDS = 1.0
 # falhas do servidor (5xx) e sobrecarga (529). Chave inválida (401/403) não melhora repetindo.
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
 
-# Inicializa o cliente oficial do Gemini utilizando GEMINI_API_KEY do ambiente
-gemini_client = genai.Client(http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS))
+
+@functools.cache
+def get_gemini_client() -> genai.Client:
+    """
+    Cria o cliente do Gemini na primeira chamada, não no import, e reaproveita depois.
+    Assim importar este módulo não exige GEMINI_API_KEY (bom para testes),
+    e a chave é lida só depois de o .env ter sido carregado.
+    """
+    return genai.Client(http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS))
+
 
 # Usado quando o Gemini falha. Diz a verdade e não promete prazo nem aviso que não existe:
 # com a coexistência, o Marcão vê esta mesma conversa no app dele.
@@ -82,7 +88,7 @@ def generate_customer_reply(user_message: str, business_data: str) -> str:
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            response = gemini_client.models.generate_content(
+            response = get_gemini_client().models.generate_content(
                 model=DEFAULT_MODEL, contents=user_message, config=config
             )
         except APIError as error:
@@ -111,6 +117,9 @@ def generate_customer_reply(user_message: str, business_data: str) -> str:
 
 
 if __name__ == "__main__":
+    # Ponto de entrada: o único lugar que carrega o .env (não sobrescreve variáveis já definidas)
+    load_dotenv()
+
     # Bibliotecas só mostram avisos; o nosso código ("app") mostra também INFO
     logging.basicConfig(
         level=logging.WARNING,
