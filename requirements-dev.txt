@@ -1,0 +1,3 @@
+# Ferramentas só de desenvolvimento: o servidor de produção não instala este arquivo.
+-r requirements.txt
+pytest==9.2.0

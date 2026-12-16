@@ -1,0 +1,7 @@
+[pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+# Permite "import app..." nos testes sem instalar o projeto como pacote
+pythonpath = ["."]
+# -ra: no fim, resume o que falhou ou foi pulado
+addopts = ["-ra"]
