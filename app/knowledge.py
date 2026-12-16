@@ -1,4 +1,5 @@
 # app/knowledge.py
+import logging
 import os
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +10,8 @@ from dotenv import load_dotenv
 # Este módulo é importado antes do load_dotenv() do agent.py,
 # então carrega o .env aqui também (não sobrescreve variáveis já definidas).
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PRIVATE_DATA_PATH = BASE_DIR / "data" / "business_data.md"
@@ -57,7 +60,7 @@ def load_business_data() -> str:
             "Sem os preços reais, o agente não inicia."
         )
 
-    print("[knowledge] AVISO: usando dados FICTÍCIOS (APP_ENV=dev).")
+    logger.warning("Usando dados FICTÍCIOS (APP_ENV=dev).")
     return EXAMPLE_DATA_PATH.read_text(encoding="utf-8").strip()
 
 
