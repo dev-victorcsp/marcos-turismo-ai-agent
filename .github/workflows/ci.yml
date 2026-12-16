@@ -1,0 +1,32 @@
+# Roda os testes automáticos a cada push na main e em cada pull request.
+# Só o pytest, com o Gemini simulado: nenhum segredo (chave de API) é necessário aqui.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Menor privilégio: o job só precisa ler o código
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          # Reaproveita os pacotes baixados entre execuções enquanto os requirements não mudam
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Rodar os testes
+        run: pytest
