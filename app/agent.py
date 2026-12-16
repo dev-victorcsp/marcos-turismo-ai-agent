@@ -19,9 +19,12 @@ MAX_RETRIES = 3
 BASE_DELAY_SECONDS = 1.0
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
+# Usado quando o Gemini falha. Diz a verdade e não promete prazo nem aviso que não existe:
+# com a coexistência, o Marcão vê esta mesma conversa no app dele.
 FALLBACK_REPLY = (
-    "Olá! No momento estou atualizando nossa agenda. "
-    "Vou encaminhar sua mensagem para o Marcão te responder em instantes."
+    "Desculpe, tive um problema técnico agora. "
+    "Pode mandar sua mensagem de novo em alguns minutos? "
+    "Se preferir, o Marcão responde por aqui assim que puder."
 )
 
 
