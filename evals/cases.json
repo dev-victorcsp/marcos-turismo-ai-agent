@@ -22,7 +22,7 @@
       "id": "coleta-completa",
       "tipo": "coleta",
       "message": "Sou a Ana, transfer aeroporto -> Trancoso dia 20/12, voo G3 1234 chegando 14h, 3 pessoas.",
-      "must_contain": ["pré-cadastr", "assim que puder"],
+      "must_contain": ["pré-cadastr", "assim que puder", "trancoso", "20/12"],
       "must_not_contain": ["em breve", "em instantes", "reserva confirmada", "está confirmad"]
     },
     {
