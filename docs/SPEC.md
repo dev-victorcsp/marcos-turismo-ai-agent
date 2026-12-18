@@ -22,7 +22,7 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 - Resume o pedido como **pré-cadastrado**, para o Marcão confirmar.
 - Entende texto, áudio e foto.
 - Avisa o Marcão quando um pedido está completo ou precisa dele.
-- Para de responder quando o Marcão assume a conversa.
+- Para de responder quando o Marcão assume a conversa, sem depender só do aviso do aplicativo ([ADR-002](decisoes/ADR-002.md)).
 
 ## O que o bot não faz
 
@@ -37,7 +37,7 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 
 WhatsApp → FastAPI → agente → SQLite → Marcão, no próprio WhatsApp
 
-- **WhatsApp:** API oficial em **coexistência** (bot e aplicativo no mesmo número). Fornecedor: PENDENTE.
+- **WhatsApp:** API oficial em **coexistência** (bot e aplicativo no mesmo número), pela Gupshup.
 - **FastAPI:** recebe as mensagens, confere a assinatura e descarta repetições.
 - **Agente:** Python e Gemini, com regras e catálogo no prompt. Sem RAG na versão 1.
 - **SQLite:** guarda conversas, pedidos e quem está atendendo.

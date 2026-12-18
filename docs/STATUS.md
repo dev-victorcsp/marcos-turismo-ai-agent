@@ -27,11 +27,12 @@ Nenhum erro conhecido impede o protótipo de rodar. O que falta ou falha:
 
 ## Decisões tomadas
 
-Os motivos ficarão em `docs/decisoes/`.
+Os motivos estão em `docs/decisoes/`.
 
 - SQLite para guardar o histórico.
 - Catálogo no prompt, sem RAG. A comparação entre os dois fica para depois do piloto.
-- WhatsApp em coexistência, com o Marcão respondendo pelo aplicativo. Segundo número com painel é o plano B.
+- WhatsApp em coexistência pela Gupshup, com o Marcão respondendo pelo aplicativo. Segundo número com painel é o plano B.
+- Pausa do bot em três camadas, começando pela automática após o pré-cadastro.
 - Hospedagem no Railway.
 - Uma empresa por instalação na versão 1.
 - Perguntas de avaliação ficam em `evals/cases.json`.
@@ -43,11 +44,12 @@ Os motivos ficarão em `docs/decisoes/`.
 | Catálogo e preços reais | Marcão | Uso com clientes |
 | 15 a 20 perguntas reais com a resposta certa, sem dados pessoais | Marcão | Avaliação realista |
 | Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
-| Fornecedor com coexistência confirmada | Victor | M3 |
+| Requisitos da coexistência, listados no [ADR-002](decisoes/ADR-002.md) | Victor e Marcão | M3 |
+| Segundo número do Marcão para receber avisos e pausar o bot | Marcão | M4 |
 
 Nada disso trava o M1.
 
 ## Próximo passo
 
-1. Terminar a documentação: ADRs, backlog, novas perguntas de avaliação e README.
+1. Terminar a documentação: backlog, novas perguntas de avaliação e README.
 2. Começar o **M1**: guardar o histórico em SQLite e fazer o agente usá-lo na resposta.
