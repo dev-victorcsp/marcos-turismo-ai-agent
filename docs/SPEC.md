@@ -23,12 +23,14 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 - **Fecha a reserva sozinho**, para qualquer serviço do catálogo com preço definido ([ADR-005](decisoes/ADR-005.md)).
 - Consulta a agenda antes de fechar e guarda o horário até o sinal ser pago.
 - Recusa horário ocupado e pede outro. O mesmo dia pode ter vários serviços, se os horários não se cruzarem.
-- Entende texto, áudio e foto.
-- Avisa o Marcão, em uma conversa no aplicativo que ele já usa ([ADR-006](decisoes/ADR-006.md)), em três casos: reserva fechada, dúvida que o bot não resolve e cliente interessado que parou de responder há 2 horas.
+- Entende texto e áudio.
+- Avisa o Marcão, em uma conversa no aplicativo que ele já usa ([ADR-006](decisoes/ADR-006.md)), em dois casos: reserva fechada e dúvida que o bot não resolve.
 - Lembra o Marcão 2 dias antes de cada serviço.
-- Responde a perguntas do Marcão sobre a agenda e os serviços já feitos, e anota viagens combinadas por fora.
+- Anota viagens que o Marcão combinar por fora.
 - Passa para o Marcão os pedidos de desconto, cancelamento, preço "sob consulta" e serviço fora do catálogo.
 - Para de responder quando o Marcão assume a conversa, sem depender só do aviso do aplicativo ([ADR-002](decisoes/ADR-002.md)).
+
+**Logo depois do piloto:** entender foto, avisar sobre cliente interessado parado há 2 horas e responder a perguntas do Marcão sobre agenda e histórico.
 
 ## O que o bot não faz
 
@@ -51,7 +53,7 @@ WhatsApp → FastAPI → agente → SQLite e agenda → aviso ao Marcão, no pr�
 - **Regras de fechamento:** o código calcula o preço e confere a agenda. O Gemini conversa, mas não decide.
 - **SQLite:** guarda conversas, pedidos, reservas e quem está atendendo.
 - **Agenda:** fica no SQLite. Duração de cada serviço: PENDENTE.
-- **Canal do Marcão:** um número exclusivo do bot envia alertas e recebe comandos e consultas. Número: PENDENTE.
+- **Canal do Marcão:** um número exclusivo do bot envia alertas e recebe comandos. Número: PENDENTE.
 - **Transbordo:** o Marcão responde pelo aplicativo que já usa. O plano B é um segundo número com painel web.
 - **Hospedagem:** Railway.
 - **Escopo:** uma empresa por instalação, em módulos separados. Atender outros motoristas fica para depois.

@@ -39,9 +39,9 @@ Os motivos estão em `docs/decisoes/`.
 - WhatsApp em coexistência pela Gupshup, com o Marcão respondendo pelo aplicativo. Segundo número com painel é o plano B.
 - O bot fecha qualquer serviço do catálogo com preço definido, grava na agenda e avisa o Marcão.
 - Preço, conflito de horário e fechamento são decididos pelo código, não pelo Gemini.
-- Aviso quando um cliente interessado fica 2 horas sem responder.
+- Ficam para logo depois do piloto: foto, aviso de cliente parado há 2 horas e consultas do Marcão.
 - Pausa do bot em três camadas, começando pela automática ao passar a conversa ao Marcão.
-- Um número só do bot envia alertas ao número da empresa e recebe comandos e consultas do Marcão.
+- Um número só do bot envia alertas ao número da empresa e recebe comandos do Marcão.
 - Sinal conferido pelo Marcão, que confirma com `pago`.
 - Lembrete 2 dias antes de cada serviço.
 - Agenda no SQLite, com viagens de fora anotadas por mensagem.

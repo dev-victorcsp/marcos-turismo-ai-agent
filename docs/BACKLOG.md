@@ -8,13 +8,13 @@
 |---|---|---|---|
 | M1 | Histórico e API | 12 | 8 |
 | M2 | Catálogo, pedido e fechamento | 27 | 18 |
-| M3 | WhatsApp | 28,5 | 19 |
-| M4 | Transbordo humano e agenda | 30 | 20 |
+| M3 | WhatsApp | 25,5 | 17 |
+| M4 | Transbordo humano e agenda | 22,5 | 15 |
 | M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **139,5** | **93** |
+| **Total** | | **129** | **86** |
 
-As tarefas P-01 e P-02 ficam fora da soma, porque são opcionais e vêm depois do piloto.
+Fora da soma: 10,5 horas de tarefas para logo depois do piloto (M3-09, M4-07 e M4-10) e as opcionais P-01 e P-02.
 
 **Ordem:** siga os milestones, com uma exceção. M6-01 e M6-02 podem vir antes do M3, porque o webhook precisa de um endereço público. Nenhum cliente real fala com o bot antes de terminar M4 e M5.
 
@@ -134,14 +134,8 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 
 ### M3-08: Entender áudio
 - **Descrição:** baixar o áudio, interpretar com o Gemini e continuar o atendimento.
-- **Critério de aceite:** um áudio fictício com destino e data gera a coleta dos dados que faltam. Áudio incompreensível leva a um pedido para repetir ou escrever. O arquivo é apagado após o uso.
+- **Critério de aceite:** um áudio fictício com destino e data gera a coleta dos dados que faltam. Áudio incompreensível leva a um pedido para repetir ou escrever. Foto também recebe um pedido para escrever. O arquivo é apagado após o uso.
 - **Estimativa:** 4h30
-- **Depende de:** M3-05
-
-### M3-09: Entender foto
-- **Descrição:** interpretar imagens úteis ao atendimento, como um cartão de embarque fictício.
-- **Critério de aceite:** o bot lê voo e data e pede confirmação. Foto sem relação não gera pedido. Instrução escrita na imagem não muda as regras do bot.
-- **Estimativa:** 3h
 - **Depende de:** M3-05
 
 ## M4: transbordo humano e agenda
@@ -185,13 +179,6 @@ A pausa segue o [ADR-002](decisoes/ADR-002.md). O canal do Marcão segue o [ADR-
 - **Estimativa:** 3h
 - **Depende de:** M2-06, M4-03
 
-### M4-07: Avisar sobre cliente parado
-- **Descrição:** avisar o Marcão quando um cliente interessado fica 2 horas sem responder.
-- **Critério de aceite:** com relógio simulado, há um só aviso por conversa. Se o cliente responde antes ou já fechou, não há aviso. Avisos entre 22h e 7h chegam juntos de manhã.
-- **Estimativa:** 3h
-- **Depende de:** M4-02
-- **PENDENTE:** aprovação do silêncio noturno
-
 ### M4-08: Confirmar o sinal
 - **Descrição:** aceitar `pago <código>`, confirmar a reserva e liberar o horário quando o prazo vencer.
 - **Critério de aceite:** após `pago`, o cliente recebe uma só confirmação. Com relógio simulado, a reserva sem sinal vence, libera o horário e gera um alerta. `pago` em reserva vencida não confirma sem nova checagem da agenda.
@@ -204,12 +191,6 @@ A pausa segue o [ADR-002](decisoes/ADR-002.md). O canal do Marcão segue o [ADR-
 - **Critério de aceite:** com relógio simulado, cada serviço gera um só lembrete, mesmo após reiniciar. Serviço cancelado não gera. Reserva feita com menos de 2 dias não gera lembrete atrasado.
 - **Estimativa:** 3h
 - **Depende de:** M4-02, M4-06
-
-### M4-10: Consultar agenda e histórico
-- **Descrição:** responder a perguntas do Marcão, como "o que tenho sábado?" e "quantos transfers fiz este mês?".
-- **Critério de aceite:** com dados fictícios, 10 perguntas trazem o mesmo resultado que o banco. Sem resultado, o bot diz que não encontrou. Pergunta fora das consultas prontas não gera palpite. Um cliente que faz a mesma pergunta não recebe nenhum dado.
-- **Estimativa:** 4h30
-- **Depende de:** M2-07, M4-03, M4-06
 
 ## M5: avaliação e segurança
 
@@ -300,6 +281,29 @@ A pausa segue o [ADR-002](decisoes/ADR-002.md). O canal do Marcão segue o [ADR-
 - **Critério de aceite:** o vídeo não mostra cliente, telefone ou preço real. O README traz as métricas e a data da medição.
 - **Estimativa:** 3h
 - **Depende de:** M6-06
+
+## Logo depois do piloto
+
+O bot vende com segurança sem estas tarefas. Elas mantêm o número original.
+
+### M3-09: Entender foto
+- **Descrição:** interpretar imagens úteis ao atendimento, como um cartão de embarque fictício.
+- **Critério de aceite:** o bot lê voo e data e pede confirmação. Foto sem relação não gera pedido. Instrução escrita na imagem não muda as regras do bot.
+- **Estimativa:** 3h
+- **Depende de:** M3-05
+
+### M4-07: Avisar sobre cliente parado
+- **Descrição:** avisar o Marcão quando um cliente interessado fica 2 horas sem responder.
+- **Critério de aceite:** com relógio simulado, há um só aviso por conversa. Se o cliente responde antes ou já fechou, não há aviso. Avisos entre 22h e 7h chegam juntos de manhã.
+- **Estimativa:** 3h
+- **Depende de:** M4-02
+- **PENDENTE:** aprovação do silêncio noturno
+
+### M4-10: Consultar agenda e histórico
+- **Descrição:** responder a perguntas do Marcão, como "o que tenho sábado?" e "quantos transfers fiz este mês?".
+- **Critério de aceite:** com dados fictícios, 10 perguntas trazem o mesmo resultado que o banco. Sem resultado, o bot diz que não encontrou. Pergunta fora das consultas prontas não gera palpite. Um cliente que faz a mesma pergunta não recebe nenhum dado.
+- **Estimativa:** 4h30
+- **Depende de:** M2-07, M4-03, M4-06
 
 ## Depois do piloto (opcional)
 
