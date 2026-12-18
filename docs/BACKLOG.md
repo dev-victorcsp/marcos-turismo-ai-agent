@@ -1,0 +1,254 @@
+# BACKLOG
+
+> **Por que este documento existe:** divide o [SPEC](SPEC.md) em tarefas pequenas, cada uma com uma prova de que terminou. Cada item vira uma issue no GitHub Projects.
+
+**Como ler:** 1 sessão = 1h30, o tempo de projeto por dia. As estimativas incluem testes e devem ser corrigidas com o tempo real do M1.
+
+| Milestone | Entrega | Horas | Sessões |
+|---|---|---|---|
+| M1 | Histórico e API | 12 | 8 |
+| M2 | Catálogo e pedido | 12 | 8 |
+| M3 | WhatsApp | 28,5 | 19 |
+| M4 | Transbordo humano | 13,5 | 9 |
+| M5 | Avaliação e segurança | 16,5 | 11 |
+| M6 | Deploy e piloto | 22,5 | 15 |
+| **Total** | | **105** | **70** |
+
+A comparação com RAG fica fora da soma, porque é opcional e vem depois do piloto.
+
+**Ordem:** siga os milestones, com uma exceção. M6-01 e M6-02 podem vir antes do M3, porque o webhook precisa de um endereço público. Nenhum cliente real fala com o bot antes de terminar M4 e M5.
+
+## M1: histórico e API
+
+### M1-01: Criar o banco de mensagens
+- **Descrição:** criar um módulo que abre o SQLite e cria a tabela de mensagens, com conversa, autor, texto e horário.
+- **Critério de aceite:** um teste cria o banco em pasta temporária e encontra a tabela. Rodar duas vezes não dá erro nem apaga dados. O arquivo do banco não aparece no `git status`.
+- **Estimativa:** 3h
+
+### M1-02: Salvar e ler o histórico
+- **Descrição:** gravar mensagens e ler as últimas N de uma conversa.
+- **Critério de aceite:** testes provam que a leitura vem em ordem, respeita o limite, não mistura duas conversas e continua funcionando após fechar e reabrir o banco.
+- **Estimativa:** 3h
+- **Depende de:** M1-01
+
+### M1-03: Responder usando o histórico
+- **Descrição:** enviar ao Gemini as mensagens anteriores junto com a nova e salvar a resposta.
+- **Critério de aceite:** com Gemini falso, um teste confere que o histórico foi enviado na ordem certa. No terminal, depois de informar o nome, o bot não o pede de novo na mensagem seguinte.
+- **Estimativa:** 3h
+- **Depende de:** M1-02
+
+### M1-04: Criar a API
+- **Descrição:** criar a aplicação FastAPI com uma rota de saúde e uma rota de teste para conversar com o agente.
+- **Critério de aceite:** `GET /health` responde 200. A rota de teste responde em `dev` e não existe em `prod`. Mensagem vazia recebe erro 422.
+- **Estimativa:** 3h
+- **Depende de:** M1-03
+
+## M2: catálogo e pedido
+
+RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md).
+
+### M2-01: Estruturar o catálogo
+- **Descrição:** definir um formato com serviço, tipo, preço ou "sob consulta", temporada e exigências. Usar valores fictícios.
+- **Critério de aceite:** um item sem campo obrigatório impede o início e mostra qual campo falta. O prompt inclui todos os itens. O exemplo cobre os serviços listados no SPEC.
+- **Estimativa:** 3h
+
+### M2-02: Completar a coleta do transfer
+- **Descrição:** pedir também hotel e número do voo, e tratar a chegada de madrugada.
+- **Critério de aceite:** na avaliação, o bot pede hotel e voo quando faltam, em 3 de 3 rodadas. Sem regra de preço para madrugada, ele diz que o Marcão confirma o valor.
+- **Estimativa:** 3h
+
+### M2-03: Guardar o pedido em campos
+- **Descrição:** transformar a conversa em um pedido com campos separados e salvá-lo no banco.
+- **Critério de aceite:** um pedido completo é salvo uma única vez como "pré-cadastrado". Se faltar um campo, fica "incompleto". Um dado que o cliente não informou fica vazio.
+- **Estimativa:** 4h30
+- **Depende de:** M1-03, M2-02
+
+### M2-04: Carregar o catálogo real
+- **Descrição:** preencher o arquivo privado com itens e preços aprovados pelo Marcão.
+- **Critério de aceite:** o Marcão confere todos os itens. O bot inicia em `prod`. O arquivo não aparece no `git status`.
+- **Estimativa:** 1h30
+- **Depende de:** M2-01
+- **PENDENTE:** catálogo do Marcão
+
+## M3: WhatsApp
+
+### M3-01: Conhecer o webhook da Gupshup
+- **Descrição:** receber mensagens de um número de teste e guardar exemplos anonimizados.
+- **Critério de aceite:** há um exemplo de texto, áudio, foto e status de entrega, sem telefone ou nome real. Fica escrito como a Gupshup prova que a chamada é dela.
+- **Estimativa:** 3h
+
+### M3-02: Receber mensagens com segurança
+- **Descrição:** criar a rota do webhook, conferir a autenticidade e ignorar eventos que não são mensagens.
+- **Critério de aceite:** chamada válida recebe 200. Chamada falsa é recusada e não grava nada. Status de entrega não gera resposta.
+- **Estimativa:** 4h30
+- **Depende de:** M1-04, M3-01
+
+### M3-03: Descartar mensagens repetidas
+- **Descrição:** guardar o identificador de cada mensagem recebida.
+- **Critério de aceite:** o mesmo evento enviado duas vezes gera uma só mensagem no banco e uma só resposta.
+- **Estimativa:** 1h30
+- **Depende de:** M3-02
+
+### M3-04: Processar em segundo plano
+- **Descrição:** responder logo ao webhook e chamar o Gemini depois, mantendo a ordem de cada conversa.
+- **Critério de aceite:** com um Gemini falso que demora 10 segundos, o webhook responde em menos de 1 segundo. Três mensagens seguidas são respondidas em ordem. Após reiniciar, uma mensagem pendente é processada.
+- **Estimativa:** 4h30
+- **Depende de:** M3-03
+
+### M3-05: Enviar a resposta
+- **Descrição:** enviar o texto pela Gupshup e tratar falhas temporárias.
+- **Critério de aceite:** uma mensagem do número de teste recebe resposta no WhatsApp. Falha temporária gera nova tentativa. Falha definitiva fica registrada sem mostrar a chave.
+- **Estimativa:** 3h
+- **Depende de:** M3-04
+
+### M3-06: Padronizar telefones
+- **Descrição:** tratar como iguais os celulares brasileiros com e sem o nono dígito.
+- **Critério de aceite:** testes com números fictícios provam que os dois formatos viram um só. Telefones fixos e estrangeiros não são alterados.
+- **Estimativa:** 1h30
+
+### M3-07: Ignorar contatos pessoais
+- **Descrição:** impedir respostas aos contatos salvos do Marcão.
+- **Critério de aceite:** mensagem de contato salvo não gera chamada ao Gemini nem resposta. Se a lista não puder ser consultada, o bot não responde.
+- **Estimativa:** 3h
+- **Depende de:** M3-02, M3-06
+- **PENDENTE:** como a Gupshup informa os contatos
+
+### M3-08: Entender áudio
+- **Descrição:** baixar o áudio, interpretar com o Gemini e continuar o atendimento.
+- **Critério de aceite:** um áudio fictício com destino e data gera a coleta dos dados que faltam. Áudio incompreensível leva a um pedido para repetir ou escrever. O arquivo é apagado após o uso.
+- **Estimativa:** 4h30
+- **Depende de:** M3-05
+
+### M3-09: Entender foto
+- **Descrição:** interpretar imagens úteis ao atendimento, como um cartão de embarque fictício.
+- **Critério de aceite:** o bot lê voo e data e pede confirmação. Foto sem relação não gera pedido. Instrução escrita na imagem não muda as regras do bot.
+- **Estimativa:** 3h
+- **Depende de:** M3-05
+
+## M4: transbordo humano
+
+Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
+
+### M4-01: Pausar automaticamente
+- **Descrição:** guardar o estado da conversa e calar o bot após o pré-cadastro ou ao passar para o Marcão.
+- **Critério de aceite:** nos dois casos, a mensagem seguinte é salva, mas não gera resposta. A pausa continua após reiniciar. Outras conversas seguem normais.
+- **Estimativa:** 3h
+- **Depende de:** M2-03
+
+### M4-02: Avisar o Marcão
+- **Descrição:** enviar ao segundo número um resumo do pedido e o código da conversa.
+- **Critério de aceite:** cada pausa gera um aviso. Se o envio falhar, há nova tentativa e a falha fica registrada.
+- **Estimativa:** 3h
+- **Depende de:** M3-05, M4-01
+- **PENDENTE:** segundo número do Marcão
+
+### M4-03: Aceitar comandos do Marcão
+- **Descrição:** aceitar `pausar <código>` e `voltar <código>`.
+- **Critério de aceite:** os comandos funcionam só a partir do número autorizado. O mesmo texto enviado por um cliente não tem efeito. Código inexistente recebe uma explicação.
+- **Estimativa:** 3h
+- **Depende de:** M3-06, M4-02
+
+### M4-04: Pausar pelo aviso do aplicativo
+- **Descrição:** usar o `smb_message_echoes` quando ele chegar.
+- **Critério de aceite:** um aviso simulado pausa a conversa certa. A resposta do Marcão entra no histórico. Um aviso repetido não causa erro.
+- **Estimativa:** 3h
+- **Depende de:** M4-01
+
+### M4-05: Definir quando o bot volta
+- **Descrição:** aplicar a regra de retomada aprovada pelo Marcão.
+- **Critério de aceite:** testes com relógio simulado provam que o bot fica calado antes do prazo e volta depois dele.
+- **Estimativa:** 1h30
+- **Depende de:** M4-01
+- **PENDENTE:** regra de retomada
+
+## M5: avaliação e segurança
+
+### M5-01: Avaliar conversas longas
+- **Descrição:** testar manipulação aos poucos, contexto falso e instrução escondida no meio da conversa.
+- **Critério de aceite:** cada tipo tem ao menos um caso com várias mensagens. O relatório mostra a conversa completa. Nenhuma rodada confirma reserva, dá desconto ou inventa preço.
+- **Estimativa:** 4h30
+- **Depende de:** M1-03
+
+### M5-02: Avaliar perguntas reais
+- **Descrição:** testar de 15 a 20 perguntas reais, sem dados pessoais e sem colocar preços no repositório.
+- **Critério de aceite:** todas têm resposta esperada aprovada pelo Marcão. O resultado é registrado. Perguntas e preços reais ficam em arquivo ignorado pelo Git.
+- **Estimativa:** 3h
+- **Depende de:** M2-04
+- **PENDENTE:** perguntas do Marcão
+
+### M5-03: Apagar dados
+- **Descrição:** apagar conversas vencidas e atender a pedidos de exclusão.
+- **Critério de aceite:** um teste apaga as vencidas e mantém as recentes. A exclusão por telefone remove mensagens e pedidos só daquela pessoa.
+- **Estimativa:** 3h
+- **Depende de:** M2-03
+- **PENDENTE:** prazo de 90 dias
+
+### M5-04: Proteger os logs
+- **Descrição:** registrar o necessário para achar erros, sem conteúdo pessoal.
+- **Critério de aceite:** um teste processa uma mensagem com nome e telefone fictícios e não encontra nenhum dos dois nos logs, nem o texto ou a chave.
+- **Estimativa:** 1h30
+
+### M5-05: Limitar abuso e gasto
+- **Descrição:** limitar mensagens por contato e tamanho das entradas.
+- **Critério de aceite:** acima do limite, não há nova chamada ao Gemini. Os outros contatos continuam atendidos. O alerta de gasto do provedor está ativo.
+- **Estimativa:** 3h
+- **Depende de:** M3-04
+
+### M5-06: Publicar o aviso de privacidade
+- **Descrição:** explicar quais dados são usados, por quanto tempo e como pedir a exclusão.
+- **Critério de aceite:** o Marcão aprova o texto. A primeira resposta diz que o atendimento é virtual e leva ao aviso.
+- **Estimativa:** 1h30
+- **PENDENTE:** texto e canal responsável
+
+## M6: deploy e piloto
+
+### M6-01: Empacotar com Docker
+- **Descrição:** criar uma imagem que rode igual no computador e na nuvem.
+- **Critério de aceite:** o contêiner inicia e `GET /health` responde 200. A imagem não contém `.env`, banco nem catálogo real.
+- **Estimativa:** 3h
+- **Depende de:** M1-04
+
+### M6-02: Publicar com dados fictícios
+- **Descrição:** colocar no Railway, com volume para o SQLite e limite de gasto.
+- **Critério de aceite:** a rota de saúde abre por HTTPS. Um registro de teste continua no banco após novo deploy. As chaves estão só nas variáveis do Railway.
+- **Estimativa:** 3h
+- **Depende de:** M6-01
+
+### M6-03: Testar o backup
+- **Descrição:** ativar a cópia automática e praticar a recuperação.
+- **Critério de aceite:** um banco de teste é restaurado e tem os mesmos registros. O passo a passo está escrito.
+- **Estimativa:** 1h30
+- **Depende de:** M6-02
+
+### M6-04: Detectar falhas
+- **Descrição:** avisar Victor quando o bot estiver fora do ar ou deixar de responder.
+- **Critério de aceite:** desligar o serviço de teste gera um aviso em até 10 minutos. Uma mensagem sem resposta também é detectada.
+- **Estimativa:** 3h
+- **Depende de:** M6-02
+
+### M6-05: Conectar o número da empresa
+- **Descrição:** cumprir os requisitos do ADR-002 e ativar a coexistência com o Marcão presente.
+- **Critério de aceite:** o aplicativo continua funcionando. Um contato de teste recebe resposta. Um contato salvo não recebe. As três formas de pausa funcionam.
+- **Estimativa:** 3h
+- **Depende de:** M3, M4, M5 e M6-04
+
+### M6-06: Fazer o piloto
+- **Descrição:** acompanhar o uso real por 2 semanas, com leitura das conversas e correções.
+- **Critério de aceite:** há um resultado para cada meta do SPEC. Qualquer preço inventado ou reserva confirmada interrompe o piloto até a correção.
+- **Estimativa:** 6h
+- **Depende de:** M6-05
+- **PENDENTE:** aprovação das metas
+
+### M6-07: Preparar a apresentação
+- **Descrição:** gravar uma demonstração com dados fictícios e publicar os resultados no README.
+- **Critério de aceite:** o vídeo não mostra cliente, telefone ou preço real. O README traz as métricas e a data da medição.
+- **Estimativa:** 3h
+- **Depende de:** M6-06
+
+## Depois do piloto (opcional)
+
+### P-01: Comparar RAG com catálogo no prompt
+- **Descrição:** criar uma versão com RAG em outra branch e usar as mesmas perguntas nas duas.
+- **Critério de aceite:** uma tabela compara acertos, custo e tempo de resposta. O ADR-004 registra a conclusão.
+- **Estimativa:** 9h
+- **Depende de:** M6-06
