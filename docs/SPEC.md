@@ -19,14 +19,19 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 
 - Responde sobre serviços e preços que estão no catálogo.
 - Coleta nome, serviço e destino, data, horário, voo, hotel e número de pessoas, conforme o serviço.
-- Resume o pedido como **pré-cadastrado**, para o Marcão confirmar.
+- Mostra um resumo com o preço e pede o aceite do cliente.
+- **Fecha a reserva sozinho**, para qualquer serviço do catálogo com preço definido ([ADR-005](decisoes/ADR-005.md)).
+- Consulta a agenda antes de fechar e grava nela cada reserva.
+- Recusa horário ocupado e pede outro. O mesmo dia pode ter vários serviços, se os horários não se cruzarem.
 - Entende texto, áudio e foto.
-- Avisa o Marcão quando um pedido está completo ou precisa dele.
+- Avisa o Marcão, no número pessoal dele, em três casos: reserva fechada, dúvida que o bot não resolve e cliente interessado que parou de responder há 2 horas.
+- Passa para o Marcão os pedidos de desconto, cancelamento, preço "sob consulta" e serviço fora do catálogo.
 - Para de responder quando o Marcão assume a conversa, sem depender só do aviso do aplicativo ([ADR-002](decisoes/ADR-002.md)).
 
 ## O que o bot não faz
 
-- Não confirma reserva nem disponibilidade.
+- Não fecha sem o aceite claro do cliente, com a agenda indisponível ou com dados faltando.
+- Não confirma pagamento. Se a reserva depende de sinal: PENDENTE.
 - Não dá desconto nem negocia.
 - Não inventa preço, rota ou horário.
 - Não envia chave Pix, dados bancários ou link de pagamento.
@@ -35,12 +40,14 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 
 ## Arquitetura
 
-WhatsApp → FastAPI → agente → SQLite → Marcão, no próprio WhatsApp
+WhatsApp → FastAPI → agente → SQLite e agenda → aviso ao Marcão, no próprio WhatsApp
 
 - **WhatsApp:** API oficial em **coexistência** (bot e aplicativo no mesmo número), pela Gupshup.
 - **FastAPI:** recebe as mensagens, confere a assinatura e descarta repetições.
 - **Agente:** Python e Gemini, com regras e catálogo no prompt. Sem RAG na versão 1.
-- **SQLite:** guarda conversas, pedidos e quem está atendendo.
+- **Regras de fechamento:** o código calcula o preço e confere a agenda. O Gemini conversa, mas não decide.
+- **SQLite:** guarda conversas, pedidos, reservas e quem está atendendo.
+- **Agenda:** Google Agenda do Marcão, proposta a confirmar: PENDENTE. Duração de cada serviço: PENDENTE.
 - **Transbordo:** o Marcão responde pelo aplicativo que já usa. O plano B é um segundo número com painel web.
 - **Hospedagem:** Railway.
 - **Escopo:** uma empresa por instalação, em módulos separados. Atender outros motoristas fica para depois.
@@ -59,7 +66,8 @@ WhatsApp → FastAPI → agente → SQLite → Marcão, no próprio WhatsApp
 
 Metas propostas para um piloto de 2 semanas, com aprovação **PENDENTE**:
 
-- Pelo menos **60%** dos pedidos chegam com os dados completos sem ajuda do Marcão.
-- **Zero** preço inventado.
-- **Zero** reserva confirmada pelo bot.
+- Pelo menos **60%** dos pedidos do catálogo são resolvidos sem ajuda do Marcão.
+- **Zero** preço errado.
+- **Zero** reserva dupla.
+- **Zero** reserva fechada sem aceite do cliente.
 - Depois que o Marcão assume, o bot não responde naquela conversa.

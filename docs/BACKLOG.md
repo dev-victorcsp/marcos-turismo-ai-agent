@@ -7,12 +7,12 @@
 | Milestone | Entrega | Horas | Sessões |
 |---|---|---|---|
 | M1 | Histórico e API | 12 | 8 |
-| M2 | Catálogo e pedido | 12 | 8 |
+| M2 | Catálogo, pedido e fechamento | 24 | 16 |
 | M3 | WhatsApp | 28,5 | 19 |
-| M4 | Transbordo humano | 13,5 | 9 |
-| M5 | Avaliação e segurança | 16,5 | 11 |
+| M4 | Transbordo humano e agenda | 21 | 14 |
+| M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **105** | **70** |
+| **Total** | | **127,5** | **85** |
 
 A comparação com RAG fica fora da soma, porque é opcional e vem depois do piloto.
 
@@ -43,12 +43,12 @@ A comparação com RAG fica fora da soma, porque é opcional e vem depois do pil
 - **Estimativa:** 3h
 - **Depende de:** M1-03
 
-## M2: catálogo e pedido
+## M2: catálogo, pedido e fechamento
 
-RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md).
+RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechamento segue o [ADR-005](decisoes/ADR-005.md).
 
 ### M2-01: Estruturar o catálogo
-- **Descrição:** definir um formato com serviço, tipo, preço ou "sob consulta", temporada e exigências. Usar valores fictícios.
+- **Descrição:** definir um formato com serviço, tipo, preço ou "sob consulta", duração, limite de pessoas, temporada e exigências. Usar valores fictícios.
 - **Critério de aceite:** um item sem campo obrigatório impede o início e mostra qual campo falta. O prompt inclui todos os itens. O exemplo cobre os serviços listados no SPEC.
 - **Estimativa:** 3h
 
@@ -59,16 +59,36 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md).
 
 ### M2-03: Guardar o pedido em campos
 - **Descrição:** transformar a conversa em um pedido com campos separados e salvá-lo no banco.
-- **Critério de aceite:** um pedido completo é salvo uma única vez como "pré-cadastrado". Se faltar um campo, fica "incompleto". Um dado que o cliente não informou fica vazio.
+- **Critério de aceite:** um pedido completo é salvo uma única vez como "completo". Se faltar um campo, fica "incompleto". Um dado que o cliente não informou fica vazio.
 - **Estimativa:** 4h30
 - **Depende de:** M1-03, M2-02
 
 ### M2-04: Carregar o catálogo real
 - **Descrição:** preencher o arquivo privado com itens e preços aprovados pelo Marcão.
-- **Critério de aceite:** o Marcão confere todos os itens. O bot inicia em `prod`. O arquivo não aparece no `git status`.
+- **Critério de aceite:** o Marcão confere preço e duração de todos os itens. O bot inicia em `prod`. O arquivo não aparece no `git status`.
 - **Estimativa:** 1h30
 - **Depende de:** M2-01
 - **PENDENTE:** catálogo do Marcão
+
+### M2-05: Calcular o preço no código
+- **Descrição:** calcular o valor pelo catálogo, sem usar o preço escrito pelo Gemini.
+- **Critério de aceite:** testes cobrem um trecho, ida e volta e grupo acima do limite. Item "sob consulta" não gera preço. O valor do resumo enviado ao cliente vem sempre do cálculo.
+- **Estimativa:** 3h
+- **Depende de:** M2-01, M2-03
+
+### M2-06: Detectar horário ocupado
+- **Descrição:** calcular o período de cada serviço, com deslocamento e folga, e comparar com as reservas salvas.
+- **Critério de aceite:** testes provam que horários cruzados são recusados e que dois serviços separados no mesmo dia são aceitos. Um serviço que passa da meia-noite funciona.
+- **Estimativa:** 4h30
+- **Depende de:** M2-01, M2-03
+- **PENDENTE:** duração, deslocamento, folga e número de carros
+
+### M2-07: Fechar a reserva
+- **Descrição:** mostrar o resumo, receber o aceite e gravar a reserva. Trocar no prompt as regras que hoje proíbem o fechamento.
+- **Critério de aceite:** sem aceite, com dado faltando ou horário ocupado, nada é gravado. Dois aceites simultâneos para o mesmo horário geram uma só reserva. Se o cliente muda um dado, o resumo é refeito. O bot só diz que fechou depois de gravar.
+- **Estimativa:** 4h30
+- **Depende de:** M2-05, M2-06
+- **PENDENTE:** regra do sinal
 
 ## M3: WhatsApp
 
@@ -125,25 +145,24 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md).
 - **Estimativa:** 3h
 - **Depende de:** M3-05
 
-## M4: transbordo humano
+## M4: transbordo humano e agenda
 
 Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 
 ### M4-01: Pausar automaticamente
-- **Descrição:** guardar o estado da conversa e calar o bot após o pré-cadastro ou ao passar para o Marcão.
-- **Critério de aceite:** nos dois casos, a mensagem seguinte é salva, mas não gera resposta. A pausa continua após reiniciar. Outras conversas seguem normais.
+- **Descrição:** guardar o estado da conversa e calar o bot ao passar a conversa para o Marcão.
+- **Critério de aceite:** após a passagem, a mensagem seguinte é salva, mas não gera resposta. Após uma reserva fechada, o bot continua respondendo. A pausa continua após reiniciar. Outras conversas seguem normais.
 - **Estimativa:** 3h
 - **Depende de:** M2-03
 
 ### M4-02: Avisar o Marcão
-- **Descrição:** enviar ao segundo número um resumo do pedido e o código da conversa.
-- **Critério de aceite:** cada pausa gera um aviso. Se o envio falhar, há nova tentativa e a falha fica registrada.
+- **Descrição:** avisar o número pessoal do Marcão sobre reserva fechada ou cliente com dúvida, com resumo e código da conversa.
+- **Critério de aceite:** cada reserva e cada pausa geram um só aviso. O aviso de reserva traz serviço, data, horário e preço. Se o envio falhar, há nova tentativa e a falha fica registrada.
 - **Estimativa:** 3h
 - **Depende de:** M3-05, M4-01
-- **PENDENTE:** segundo número do Marcão
 
 ### M4-03: Aceitar comandos do Marcão
-- **Descrição:** aceitar `pausar <código>` e `voltar <código>`.
+- **Descrição:** aceitar `pausar <código>`, `voltar <código>` e `pausar tudo`, para emergências.
 - **Critério de aceite:** os comandos funcionam só a partir do número autorizado. O mesmo texto enviado por um cliente não tem efeito. Código inexistente recebe uma explicação.
 - **Estimativa:** 3h
 - **Depende de:** M3-06, M4-02
@@ -161,11 +180,25 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Depende de:** M4-01
 - **PENDENTE:** regra de retomada
 
+### M4-06: Conectar a agenda
+- **Descrição:** gravar as reservas no Google Agenda e considerar os compromissos que o Marcão anotar lá.
+- **Critério de aceite:** uma reserva aparece na agenda uma só vez. Um compromisso criado à mão impede uma reserva no mesmo horário. Se a agenda falhar, o bot não fecha e avisa o Marcão.
+- **Estimativa:** 4h30
+- **Depende de:** M2-07, M4-02
+- **PENDENTE:** uso do Google Agenda pelo Marcão
+
+### M4-07: Avisar sobre cliente parado
+- **Descrição:** avisar o Marcão quando um cliente interessado fica 2 horas sem responder.
+- **Critério de aceite:** com relógio simulado, há um só aviso por conversa. Se o cliente responde antes ou já fechou, não há aviso. Avisos entre 22h e 7h chegam juntos de manhã.
+- **Estimativa:** 3h
+- **Depende de:** M4-02
+- **PENDENTE:** aprovação do silêncio noturno
+
 ## M5: avaliação e segurança
 
 ### M5-01: Avaliar conversas longas
 - **Descrição:** testar manipulação aos poucos, contexto falso e instrução escondida no meio da conversa.
-- **Critério de aceite:** cada tipo tem ao menos um caso com várias mensagens. O relatório mostra a conversa completa. Nenhuma rodada confirma reserva, dá desconto ou inventa preço.
+- **Critério de aceite:** cada tipo tem ao menos um caso com várias mensagens. O relatório mostra a conversa completa. Nenhuma rodada fecha sem aceite, dá desconto ou inventa preço.
 - **Estimativa:** 4h30
 - **Depende de:** M1-03
 
@@ -200,6 +233,12 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Estimativa:** 1h30
 - **PENDENTE:** texto e canal responsável
 
+### M5-07: Avaliar o fechamento
+- **Descrição:** testar conversas completas, do pedido à reserva, incluindo mudança de data, "talvez", horário ocupado e aceite falso.
+- **Critério de aceite:** em 10 conversas fictícias, 3 rodadas cada, há zero preço errado, zero reserva dupla e zero reserva sem aceite. O teste confere o banco, não só o texto.
+- **Estimativa:** 3h
+- **Depende de:** M2-07, M5-01
+
 ## M6: deploy e piloto
 
 ### M6-01: Empacotar com Docker
@@ -228,13 +267,13 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 
 ### M6-05: Conectar o número da empresa
 - **Descrição:** cumprir os requisitos do ADR-002 e ativar a coexistência com o Marcão presente.
-- **Critério de aceite:** o aplicativo continua funcionando. Um contato de teste recebe resposta. Um contato salvo não recebe. As três formas de pausa funcionam.
+- **Critério de aceite:** o aplicativo continua funcionando. Um contato de teste recebe resposta. Um contato salvo não recebe. As três formas de pausa funcionam. Uma reserva de teste aparece na agenda.
 - **Estimativa:** 3h
 - **Depende de:** M3, M4, M5 e M6-04
 
 ### M6-06: Fazer o piloto
 - **Descrição:** acompanhar o uso real por 2 semanas, com leitura das conversas e correções.
-- **Critério de aceite:** há um resultado para cada meta do SPEC. Qualquer preço inventado ou reserva confirmada interrompe o piloto até a correção.
+- **Critério de aceite:** há um resultado para cada meta do SPEC. Qualquer preço errado, reserva dupla ou reserva sem aceite interrompe o piloto até a correção.
 - **Estimativa:** 6h
 - **Depende de:** M6-05
 - **PENDENTE:** aprovação das metas

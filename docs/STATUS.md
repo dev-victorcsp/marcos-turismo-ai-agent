@@ -3,7 +3,9 @@
 > **Por que este documento existe:** mostra onde o projeto parou, para retomar sem depender da memória. Deve ser reescrito ao fim de cada sessão de trabalho.
 
 **Atualizado em:** 18/12/2026
-**Fase:** protótipo de terminal pronto, documentação em andamento, M1 ainda não iniciado.
+**Fase:** protótipo de terminal pronto, documentação pronta, M1 ainda não iniciado.
+
+> **Mudança de escopo em 18/12:** o bot vai fechar reservas sozinho ([ADR-005](decisoes/ADR-005.md)). O protótipo ainda segue a regra antiga: coleta os dados e deixa a confirmação com o Marcão.
 
 ## Pronto
 
@@ -13,19 +15,19 @@
 - Separação entre `dev` (dados fictícios) e `prod` (recusa iniciar sem os dados reais).
 - 46 testes automáticos passando em 18/12/2026, também executados no GitHub a cada push.
 - Avaliação com o Gemini real: 54 de 57 respostas aprovadas em 18/12/2026, com 19 perguntas fictícias.
-- [SPEC](SPEC.md) da versão 1.
+- [SPEC](SPEC.md), [backlog](BACKLOG.md), ADRs e README de portfólio.
 
 ## Quebrado ou incompleto
 
 Nenhum erro conhecido impede o protótipo de rodar. O que falta ou falha:
 
 - **Sem memória:** o bot esquece a mensagem anterior. Por isso, ataques em conversas longas ainda não foram testados.
-- **Coleta incompleta:** o prompt não pede o hotel, não trata chegada de madrugada e aceita horário ou voo, sem exigir os dois.
+- **Coleta incompleta:** o prompt não pede o hotel e aceita horário ou voo, sem exigir os dois.
 - **Catálogo fictício e menor que o real:** só tem transfers e passeios privativos.
 - **Coleta instável:** em 1 de 3 rodadas, o bot pediu só o destino. Com o pedido completo, pediu o nome de novo em 1 rodada e não resumiu os dados em outra.
 - **Dados demais no passeio:** às vezes, o bot pede número de voo para quem quer só um passeio.
 - **Gemini instável:** houve erros 503 e 504 nos testes. Quase todos se resolveram com nova tentativa, e um cliente receberia a resposta padrão.
-- **Ainda não existem:** API, banco de dados, WhatsApp, áudio, foto, transbordo e deploy.
+- **Ainda não existem:** fechamento de reserva, agenda, API, banco de dados, WhatsApp, áudio, foto, transbordo e deploy.
 
 ## Decisões tomadas
 
@@ -34,7 +36,11 @@ Os motivos estão em `docs/decisoes/`.
 - SQLite para guardar o histórico.
 - Catálogo no prompt, sem RAG. A comparação entre os dois fica para depois do piloto.
 - WhatsApp em coexistência pela Gupshup, com o Marcão respondendo pelo aplicativo. Segundo número com painel é o plano B.
-- Pausa do bot em três camadas, começando pela automática após o pré-cadastro.
+- O bot fecha qualquer serviço do catálogo com preço definido, grava na agenda e avisa o Marcão.
+- Preço, conflito de horário e fechamento são decididos pelo código, não pelo Gemini.
+- Aviso quando um cliente interessado fica 2 horas sem responder.
+- Pausa do bot em três camadas, começando pela automática ao passar a conversa ao Marcão.
+- Avisos e comandos pelo número pessoal do Marcão.
 - Hospedagem no Railway.
 - Uma empresa por instalação na versão 1.
 - Perguntas de avaliação ficam em `evals/cases.json`.
@@ -47,11 +53,12 @@ Os motivos estão em `docs/decisoes/`.
 | 15 a 20 perguntas reais com a resposta certa, sem dados pessoais | Marcão | Avaliação realista |
 | Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
 | Requisitos da coexistência, listados no [ADR-002](decisoes/ADR-002.md) | Victor e Marcão | M3 |
-| Segundo número do Marcão para receber avisos e pausar o bot | Marcão | M4 |
+| Duração dos serviços, deslocamento, folga e número de carros | Marcão | M2 |
+| Regra do sinal e vaga nos parceiros | Marcão | M2 |
+| Uso do Google Agenda, inclusive para viagens combinadas por fora | Marcão | M4 |
 
 Nada disso trava o M1.
 
 ## Próximo passo
 
-1. Terminar a documentação: README de portfólio.
-2. Começar o **M1**: guardar o histórico em SQLite e fazer o agente usá-lo na resposta.
+Começar a **M1-01**: criar o banco de mensagens em SQLite. A mudança de escopo não altera o M1.
