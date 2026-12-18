@@ -9,12 +9,12 @@
 | M1 | Histórico e API | 12 | 8 |
 | M2 | Catálogo, pedido e fechamento | 24 | 16 |
 | M3 | WhatsApp | 28,5 | 19 |
-| M4 | Transbordo humano e agenda | 21 | 14 |
+| M4 | Transbordo humano e agenda | 30 | 20 |
 | M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **127,5** | **85** |
+| **Total** | | **136,5** | **91** |
 
-A comparação com RAG fica fora da soma, porque é opcional e vem depois do piloto.
+As tarefas P-01 e P-02 ficam fora da soma, porque são opcionais e vêm depois do piloto.
 
 **Ordem:** siga os milestones, com uma exceção. M6-01 e M6-02 podem vir antes do M3, porque o webhook precisa de um endereço público. Nenhum cliente real fala com o bot antes de terminar M4 e M5.
 
@@ -85,16 +85,15 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 
 ### M2-07: Fechar a reserva
 - **Descrição:** mostrar o resumo, receber o aceite e gravar a reserva. Trocar no prompt as regras que hoje proíbem o fechamento.
-- **Critério de aceite:** sem aceite, com dado faltando ou horário ocupado, nada é gravado. Dois aceites simultâneos para o mesmo horário geram uma só reserva. Se o cliente muda um dado, o resumo é refeito. O bot só diz que fechou depois de gravar.
+- **Critério de aceite:** sem aceite, com dado faltando ou horário ocupado, nada é gravado. Dois aceites simultâneos para o mesmo horário geram uma só reserva. Se o cliente muda um dado, o resumo é refeito. A reserva nasce como "aguardando sinal", e o bot só informa isso depois de gravar.
 - **Estimativa:** 4h30
 - **Depende de:** M2-05, M2-06
-- **PENDENTE:** regra do sinal
 
 ## M3: WhatsApp
 
 ### M3-01: Conhecer o webhook da Gupshup
 - **Descrição:** receber mensagens de um número de teste e guardar exemplos anonimizados.
-- **Critério de aceite:** há um exemplo de texto, áudio, foto e status de entrega, sem telefone ou nome real. Fica escrito como a Gupshup prova que a chamada é dela.
+- **Critério de aceite:** há um exemplo de texto, áudio, foto e status de entrega, sem telefone ou nome real. Fica registrado se dois números funcionam juntos e se um alerta chega a um número em coexistência. Fica escrito como a Gupshup prova que a chamada é dela.
 - **Estimativa:** 3h
 
 ### M3-02: Receber mensagens com segurança
@@ -147,7 +146,7 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 
 ## M4: transbordo humano e agenda
 
-Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
+A pausa segue o [ADR-002](decisoes/ADR-002.md). O canal do Marcão segue o [ADR-006](decisoes/ADR-006.md).
 
 ### M4-01: Pausar automaticamente
 - **Descrição:** guardar o estado da conversa e calar o bot ao passar a conversa para o Marcão.
@@ -156,14 +155,14 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Depende de:** M2-03
 
 ### M4-02: Avisar o Marcão
-- **Descrição:** avisar o número pessoal do Marcão sobre reserva fechada ou cliente com dúvida, com resumo e código da conversa.
+- **Descrição:** avisar o Marcão, pelo número do bot, sobre reserva fechada ou cliente com dúvida, com resumo e código da conversa.
 - **Critério de aceite:** cada reserva e cada pausa geram um só aviso. O aviso de reserva traz serviço, data, horário e preço. Se o envio falhar, há nova tentativa e a falha fica registrada.
 - **Estimativa:** 3h
 - **Depende de:** M3-05, M4-01
 
 ### M4-03: Aceitar comandos do Marcão
 - **Descrição:** aceitar `pausar <código>`, `voltar <código>` e `pausar tudo`, para emergências.
-- **Critério de aceite:** os comandos funcionam só a partir do número autorizado. O mesmo texto enviado por um cliente não tem efeito. Código inexistente recebe uma explicação.
+- **Critério de aceite:** os comandos funcionam só na conversa entre o número da empresa e o do bot. O mesmo texto enviado por um cliente não tem efeito. Código inexistente recebe uma explicação.
 - **Estimativa:** 3h
 - **Depende de:** M3-06, M4-02
 
@@ -180,12 +179,11 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Depende de:** M4-01
 - **PENDENTE:** regra de retomada
 
-### M4-06: Conectar a agenda
-- **Descrição:** gravar as reservas no Google Agenda e considerar os compromissos que o Marcão anotar lá.
-- **Critério de aceite:** uma reserva aparece na agenda uma só vez. Um compromisso criado à mão impede uma reserva no mesmo horário. Se a agenda falhar, o bot não fecha e avisa o Marcão.
-- **Estimativa:** 4h30
-- **Depende de:** M2-07, M4-02
-- **PENDENTE:** uso do Google Agenda pelo Marcão
+### M4-06: Anotar viagens combinadas por fora
+- **Descrição:** aceitar mensagens como `ocupado 20/12 14h Trancoso` e bloquear o horário.
+- **Critério de aceite:** o bot repete data, horário e serviço e só grava após o "sim". Depois disso, uma reserva no mesmo horário é recusada. Conflito com reserva existente gera um alerta. `liberar <código>` desfaz o bloqueio.
+- **Estimativa:** 3h
+- **Depende de:** M2-06, M4-03
 
 ### M4-07: Avisar sobre cliente parado
 - **Descrição:** avisar o Marcão quando um cliente interessado fica 2 horas sem responder.
@@ -193,6 +191,25 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Estimativa:** 3h
 - **Depende de:** M4-02
 - **PENDENTE:** aprovação do silêncio noturno
+
+### M4-08: Confirmar o sinal
+- **Descrição:** aceitar `pago <código>`, confirmar a reserva e liberar o horário quando o prazo vencer.
+- **Critério de aceite:** após `pago`, o cliente recebe uma só confirmação. Com relógio simulado, a reserva sem sinal vence, libera o horário e gera um alerta. `pago` em reserva vencida não confirma sem nova checagem da agenda.
+- **Estimativa:** 3h
+- **Depende de:** M2-07, M4-03
+- **PENDENTE:** prazo do sinal
+
+### M4-09: Lembrar dos serviços
+- **Descrição:** avisar o Marcão 2 dias antes de cada serviço, incluindo os anotados por ele.
+- **Critério de aceite:** com relógio simulado, cada serviço gera um só lembrete, mesmo após reiniciar. Serviço cancelado não gera. Reserva feita com menos de 2 dias não gera lembrete atrasado.
+- **Estimativa:** 3h
+- **Depende de:** M4-02, M4-06
+
+### M4-10: Consultar agenda e histórico
+- **Descrição:** responder a perguntas do Marcão, como "o que tenho sábado?" e "quantos transfers fiz este mês?".
+- **Critério de aceite:** com dados fictícios, 10 perguntas trazem o mesmo resultado que o banco. Sem resultado, o bot diz que não encontrou. Pergunta fora das consultas prontas não gera palpite. Um cliente que faz a mesma pergunta não recebe nenhum dado.
+- **Estimativa:** 4h30
+- **Depende de:** M2-07, M4-03, M4-06
 
 ## M5: avaliação e segurança
 
@@ -211,7 +228,7 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 
 ### M5-03: Apagar dados
 - **Descrição:** apagar conversas vencidas e atender a pedidos de exclusão.
-- **Critério de aceite:** um teste apaga as vencidas e mantém as recentes. A exclusão por telefone remove mensagens e pedidos só daquela pessoa.
+- **Critério de aceite:** um teste apaga as vencidas e mantém as recentes. A exclusão por telefone remove os dados só daquela pessoa. O histórico antigo de serviços fica sem nome e telefone.
 - **Estimativa:** 3h
 - **Depende de:** M2-03
 - **PENDENTE:** prazo de 90 dias
@@ -285,6 +302,12 @@ Segue as três camadas do [ADR-002](decisoes/ADR-002.md).
 - **Depende de:** M6-06
 
 ## Depois do piloto (opcional)
+
+### P-02: Espelhar no Google Agenda
+- **Descrição:** copiar as reservas para o Google Agenda, se o Marcão quiser.
+- **Critério de aceite:** cada reserva aparece uma só vez. Mudanças e cancelamentos são refletidos. Uma falha do Google não impede reservas.
+- **Estimativa:** 4h30
+- **Depende de:** M6-06
 
 ### P-01: Comparar RAG com catálogo no prompt
 - **Descrição:** criar uma versão com RAG em outra branch e usar as mesmas perguntas nas duas.

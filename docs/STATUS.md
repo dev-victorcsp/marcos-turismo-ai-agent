@@ -40,7 +40,10 @@ Os motivos estão em `docs/decisoes/`.
 - Preço, conflito de horário e fechamento são decididos pelo código, não pelo Gemini.
 - Aviso quando um cliente interessado fica 2 horas sem responder.
 - Pausa do bot em três camadas, começando pela automática ao passar a conversa ao Marcão.
-- Avisos e comandos pelo número pessoal do Marcão.
+- Um número só do bot envia alertas ao número da empresa e recebe comandos e consultas do Marcão.
+- Sinal conferido pelo Marcão, que confirma com `pago`.
+- Lembrete 2 dias antes de cada serviço.
+- Agenda no SQLite, com viagens de fora anotadas por mensagem.
 - Hospedagem no Railway.
 - Uma empresa por instalação na versão 1.
 - Perguntas de avaliação ficam em `evals/cases.json`.
@@ -54,8 +57,8 @@ Os motivos estão em `docs/decisoes/`.
 | Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
 | Requisitos da coexistência, listados no [ADR-002](decisoes/ADR-002.md) | Victor e Marcão | M3 |
 | Duração dos serviços, deslocamento, folga e número de carros | Marcão | M2 |
-| Regra do sinal e vaga nos parceiros | Marcão | M2 |
-| Uso do Google Agenda, inclusive para viagens combinadas por fora | Marcão | M4 |
+| Prazo do sinal, cancelamento e vaga nos parceiros | Marcão | M4 |
+| Número exclusivo do bot e teste de dois números na Gupshup | Victor e Marcão | M4 |
 
 Nada disso trava o M1.
 
