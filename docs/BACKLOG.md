@@ -7,12 +7,12 @@
 | Milestone | Entrega | Horas | Sessões |
 |---|---|---|---|
 | M1 | Histórico e API | 12 | 8 |
-| M2 | Catálogo, pedido e fechamento | 27 | 18 |
+| M2 | Catálogo, pedido e fechamento | 28,5 | 19 |
 | M3 | WhatsApp | 25,5 | 17 |
 | M4 | Transbordo humano e agenda | 22,5 | 15 |
 | M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **129** | **86** |
+| **Total** | | **130,5** | **87** |
 
 Fora da soma: 10,5 horas de tarefas para logo depois do piloto (M3-09, M4-07 e M4-10) e as opcionais P-01 e P-02.
 
@@ -53,13 +53,14 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 - **Estimativa:** 4h30
 
 ### M2-02: Completar a coleta do transfer
-- **Descrição:** pedir também hotel e número do voo, e tratar a chegada de madrugada.
-- **Critério de aceite:** na avaliação, o bot pede hotel e voo quando faltam, em 3 de 3 rodadas. Sem regra de preço para madrugada, ele diz que o Marcão confirma o valor.
-- **Estimativa:** 3h
+- **Descrição:** pedir também hotel e número do voo, e tratar a chegada de madrugada. Descobrir a região do preço pelo nome do hotel, porque os clientes costumam informar só o hotel.
+- **Critério de aceite:** na avaliação, o bot pede hotel e voo quando faltam, em 3 de 3 rodadas. Sem regra de preço para madrugada, ele diz que o Marcão confirma o valor. Hotel conhecido leva à região certa. Hotel desconhecido faz o bot perguntar a região, sem adivinhar.
+- **Estimativa:** 4h30
+- **PENDENTE:** região dos hotéis mais pedidos
 
 ### M2-03: Guardar o pedido em campos
 - **Descrição:** transformar a conversa em um pedido com campos separados e salvá-lo no banco.
-- **Critério de aceite:** um pedido completo é salvo uma única vez como "completo". Se faltar um campo, fica "incompleto". Um dado que o cliente não informou fica vazio.
+- **Critério de aceite:** um pedido completo é salvo uma única vez como "completo". Se faltar um campo, fica "incompleto". Um dado que o cliente não informou fica vazio. Ida e volta viram duas viagens, cada uma com data e horário. Bebês e crianças são contados à parte.
 - **Estimativa:** 4h30
 - **Depende de:** M1-03, M2-02
 
@@ -110,7 +111,7 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 
 ### M3-04: Processar em segundo plano
 - **Descrição:** responder logo ao webhook e chamar o Gemini depois, mantendo a ordem de cada conversa.
-- **Critério de aceite:** com um Gemini falso que demora 10 segundos, o webhook responde em menos de 1 segundo. Três mensagens seguidas são respondidas em ordem. Após reiniciar, uma mensagem pendente é processada.
+- **Critério de aceite:** com um Gemini falso que demora 10 segundos, o webhook responde em menos de 1 segundo. Mensagens enviadas em sequência, como "quero um transfer" e depois os dados, recebem uma só resposta. Após reiniciar, uma mensagem pendente é processada.
 - **Estimativa:** 4h30
 - **Depende de:** M3-03
 

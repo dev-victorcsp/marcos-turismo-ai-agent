@@ -18,7 +18,7 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 ## O que o bot faz
 
 - Responde sobre serviços e preços que estão no catálogo.
-- Coleta nome, serviço e destino, data, horário, voo, hotel e número de pessoas, conforme o serviço.
+- Coleta nome, serviço e destino, data, horário, voo, hotel e número de adultos, crianças e bebês, conforme o serviço. Ida e volta contam como duas viagens.
 - Mostra um resumo com o preço e pede o aceite do cliente.
 - **Fecha a reserva sozinho**, para qualquer serviço do catálogo com preço definido ([ADR-005](decisoes/ADR-005.md)).
 - Consulta a agenda antes de fechar e guarda o horário até o sinal ser pago.

@@ -54,7 +54,8 @@ Os motivos estão em `docs/decisoes/`.
 | O que falta | Quem resolve | O que trava |
 |---|---|---|
 | Aprovação do catálogo: temporadas, preços em dúvida e horários | Marcão | Uso com clientes |
-| 15 a 20 perguntas reais com a resposta certa, sem dados pessoais | Marcão | Avaliação realista |
+| Perguntas reais com a resposta certa: 3 de 15 recebidas, nenhuma com resposta | Marcão | Avaliação realista |
+| Região dos hotéis mais pedidos | Marcão | M2 |
 | Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
 | Requisitos da coexistência, listados no [ADR-002](decisoes/ADR-002.md) | Victor e Marcão | M3 |
 | Duração dos serviços, deslocamento, folga e número de carros | Marcão | M2 |
