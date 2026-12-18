@@ -1,0 +1,53 @@
+# STATUS
+
+> **Por que este documento existe:** mostra onde o projeto parou, para retomar sem depender da memória. Deve ser reescrito ao fim de cada sessão de trabalho.
+
+**Atualizado em:** 18/12/2026
+**Fase:** protótipo de terminal pronto, documentação em andamento, M1 ainda não iniciado.
+
+## Pronto
+
+- Agente em Python com Gemini, que responde uma mensagem por vez no terminal.
+- Novas tentativas automáticas em falhas temporárias e resposta padrão quando o Gemini não responde.
+- Regras contra preço inventado, desconto, confirmação de reserva e manipulação.
+- Separação entre `dev` (dados fictícios) e `prod` (recusa iniciar sem os dados reais).
+- 45 testes automáticos passando em 18/12/2026, também executados no GitHub a cada push.
+- Avaliação com o Gemini real: 26 de 27 respostas aprovadas em 15/12/2026.
+- [SPEC](SPEC.md) da versão 1.
+
+## Quebrado ou incompleto
+
+Nenhum erro conhecido impede o protótipo de rodar. O que falta ou falha:
+
+- **Sem memória:** o bot esquece a mensagem anterior. Por isso, ataques em conversas longas ainda não foram testados.
+- **Coleta incompleta:** o prompt não pede o hotel, não trata chegada de madrugada e aceita horário ou voo, sem exigir os dois.
+- **Catálogo fictício e menor que o real:** só tem transfers e passeios privativos.
+- **Pedido de desconto:** em 1 de 3 rodadas, o bot ignorou o pedido em vez de encaminhar ao Marcão. Não deu desconto.
+- **Ainda não existem:** API, banco de dados, WhatsApp, áudio, foto, transbordo e deploy.
+
+## Decisões tomadas
+
+Os motivos ficarão em `docs/decisoes/`.
+
+- SQLite para guardar o histórico.
+- Catálogo no prompt, sem RAG. A comparação entre os dois fica para depois do piloto.
+- WhatsApp em coexistência, com o Marcão respondendo pelo aplicativo. Segundo número com painel é o plano B.
+- Hospedagem no Railway.
+- Uma empresa por instalação na versão 1.
+- Perguntas de avaliação ficam em `evals/cases.json`.
+
+## Bloqueios
+
+| O que falta | Quem resolve | O que trava |
+|---|---|---|
+| Catálogo e preços reais | Marcão | Uso com clientes |
+| 15 a 20 perguntas reais com a resposta certa, sem dados pessoais | Marcão | Avaliação realista |
+| Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
+| Fornecedor com coexistência confirmada | Victor | M3 |
+
+Nada disso trava o M1.
+
+## Próximo passo
+
+1. Terminar a documentação: ADRs, backlog, novas perguntas de avaliação e README.
+2. Começar o **M1**: guardar o histórico em SQLite e fazer o agente usá-lo na resposta.
