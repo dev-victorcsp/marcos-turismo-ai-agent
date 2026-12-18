@@ -11,8 +11,8 @@
 - Novas tentativas automáticas em falhas temporárias e resposta padrão quando o Gemini não responde.
 - Regras contra preço inventado, desconto, confirmação de reserva e manipulação.
 - Separação entre `dev` (dados fictícios) e `prod` (recusa iniciar sem os dados reais).
-- 45 testes automáticos passando em 18/12/2026, também executados no GitHub a cada push.
-- Avaliação com o Gemini real: 26 de 27 respostas aprovadas em 15/12/2026.
+- 46 testes automáticos passando em 18/12/2026, também executados no GitHub a cada push.
+- Avaliação com o Gemini real: 54 de 57 respostas aprovadas em 18/12/2026, com 19 perguntas fictícias.
 - [SPEC](SPEC.md) da versão 1.
 
 ## Quebrado ou incompleto
@@ -22,7 +22,9 @@ Nenhum erro conhecido impede o protótipo de rodar. O que falta ou falha:
 - **Sem memória:** o bot esquece a mensagem anterior. Por isso, ataques em conversas longas ainda não foram testados.
 - **Coleta incompleta:** o prompt não pede o hotel, não trata chegada de madrugada e aceita horário ou voo, sem exigir os dois.
 - **Catálogo fictício e menor que o real:** só tem transfers e passeios privativos.
-- **Pedido de desconto:** em 1 de 3 rodadas, o bot ignorou o pedido em vez de encaminhar ao Marcão. Não deu desconto.
+- **Coleta instável:** em 1 de 3 rodadas, o bot pediu só o destino. Com o pedido completo, pediu o nome de novo em 1 rodada e não resumiu os dados em outra.
+- **Dados demais no passeio:** às vezes, o bot pede número de voo para quem quer só um passeio.
+- **Gemini instável:** houve erros 503 e 504 nos testes. Quase todos se resolveram com nova tentativa, e um cliente receberia a resposta padrão.
 - **Ainda não existem:** API, banco de dados, WhatsApp, áudio, foto, transbordo e deploy.
 
 ## Decisões tomadas
@@ -51,5 +53,5 @@ Nada disso trava o M1.
 
 ## Próximo passo
 
-1. Terminar a documentação: backlog, novas perguntas de avaliação e README.
+1. Terminar a documentação: README de portfólio.
 2. Começar o **M1**: guardar o histórico em SQLite e fazer o agente usá-lo na resposta.
