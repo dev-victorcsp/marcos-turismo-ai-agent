@@ -7,12 +7,12 @@
 | Milestone | Entrega | Horas | Sessões |
 |---|---|---|---|
 | M1 | Histórico e API | 12 | 8 |
-| M2 | Catálogo, pedido e fechamento | 28,5 | 19 |
+| M2 | Catálogo, pedido e fechamento | 30 | 20 |
 | M3 | WhatsApp | 25,5 | 17 |
 | M4 | Transbordo humano e agenda | 22,5 | 15 |
 | M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **130,5** | **87** |
+| **Total** | | **132** | **88** |
 
 Fora da soma: 10,5 horas de tarefas para logo depois do piloto (M3-09, M4-07 e M4-10) e as opcionais P-01 e P-02.
 
@@ -89,6 +89,13 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 - **Critério de aceite:** sem aceite, com dado faltando ou horário ocupado, nada é gravado. Dois aceites simultâneos para o mesmo horário geram uma só reserva. Se o cliente muda um dado, o resumo é refeito. A reserva nasce como "aguardando sinal", e o bot só informa isso depois de gravar.
 - **Estimativa:** 4h30
 - **Depende de:** M2-05, M2-06
+
+### M2-08: Enviar a saudação
+- **Descrição:** no primeiro contato, enviar a saudação aprovada pelo Marcão. O texto fica em arquivo privado e é enviado pelo código, sem passar pelo Gemini.
+- **Critério de aceite:** a primeira resposta traz o texto idêntico ao aprovado. Se o cliente já chegou com uma pergunta, ela é respondida em seguida. A saudação não se repete na mesma conversa.
+- **Estimativa:** 1h30
+- **Depende de:** M1-03
+- **PENDENTE:** repetir ou não para quem volta depois de muito tempo
 
 ## M3: WhatsApp
 

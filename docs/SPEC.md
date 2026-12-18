@@ -24,6 +24,7 @@ Quem pede orçamento pelo WhatsApp espera o motorista parar de dirigir. Muitas m
 - Consulta a agenda antes de fechar e guarda o horário até o sinal ser pago.
 - Recusa horário ocupado e pede outro. O mesmo dia pode ter vários serviços, se os horários não se cruzarem.
 - Entende texto e áudio.
+- Abre o primeiro contato com a saudação aprovada pelo Marcão.
 - Avisa o Marcão, em uma conversa no aplicativo que ele já usa ([ADR-006](decisoes/ADR-006.md)), em dois casos: reserva fechada e dúvida que o bot não resolve.
 - Lembra o Marcão 2 dias antes de cada serviço.
 - Anota viagens que o Marcão combinar por fora.
