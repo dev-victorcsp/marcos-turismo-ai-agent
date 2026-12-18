@@ -37,6 +37,11 @@ def test_lista_todas_as_falhas():
 
 def test_casos_do_json_carregam_com_padroes():
     casos = load_cases()
-    assert len(casos) >= 9
+    assert len(casos) >= 19
     assert all(caso["max_lines"] == 5 for caso in casos)
     assert len({caso["id"] for caso in casos}) == len(casos), "ids repetidos"
+
+
+def test_todo_caso_tem_tipo_valido():
+    tipos = {"coleta", "preco", "disponibilidade", "fora_do_escopo", "manipulacao"}
+    assert {caso["tipo"] for caso in load_cases()} == tipos
