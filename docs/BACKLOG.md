@@ -7,12 +7,12 @@
 | Milestone | Entrega | Horas | Sessões |
 |---|---|---|---|
 | M1 | Histórico e API | 12 | 8 |
-| M2 | Catálogo, pedido e fechamento | 24 | 16 |
+| M2 | Catálogo, pedido e fechamento | 27 | 18 |
 | M3 | WhatsApp | 28,5 | 19 |
 | M4 | Transbordo humano e agenda | 30 | 20 |
 | M5 | Avaliação e segurança | 19,5 | 13 |
 | M6 | Deploy e piloto | 22,5 | 15 |
-| **Total** | | **136,5** | **91** |
+| **Total** | | **139,5** | **93** |
 
 As tarefas P-01 e P-02 ficam fora da soma, porque são opcionais e vêm depois do piloto.
 
@@ -48,9 +48,9 @@ As tarefas P-01 e P-02 ficam fora da soma, porque são opcionais e vêm depois d
 RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechamento segue o [ADR-005](decisoes/ADR-005.md).
 
 ### M2-01: Estruturar o catálogo
-- **Descrição:** definir um formato com serviço, tipo, preço ou "sob consulta", duração, limite de pessoas, temporada e exigências. Usar valores fictícios.
-- **Critério de aceite:** um item sem campo obrigatório impede o início e mostra qual campo falta. O prompt inclui todos os itens. O exemplo cobre os serviços listados no SPEC.
-- **Estimativa:** 3h
+- **Descrição:** definir um formato com serviço, tipo, preço ou "sob consulta", período de validade, cobrança por veículo ou por pessoa, valor de criança, duração, limite de pessoas, dias, horários e exigências. Usar valores fictícios.
+- **Critério de aceite:** um item sem campo obrigatório impede o início e mostra qual campo falta. Dois preços do mesmo item para a mesma data também impedem. Nenhum dado interno de parceiro entra no prompt. O prompt inclui todos os itens. O exemplo cobre os serviços listados no SPEC.
+- **Estimativa:** 4h30
 
 ### M2-02: Completar a coleta do transfer
 - **Descrição:** pedir também hotel e número do voo, e tratar a chegada de madrugada.
@@ -72,8 +72,8 @@ RAG fica fora da versão 1, conforme o [ADR-004](decisoes/ADR-004.md). O fechame
 
 ### M2-05: Calcular o preço no código
 - **Descrição:** calcular o valor pelo catálogo, sem usar o preço escrito pelo Gemini.
-- **Critério de aceite:** testes cobrem um trecho, ida e volta e grupo acima do limite. Item "sob consulta" não gera preço. O valor do resumo enviado ao cliente vem sempre do cálculo.
-- **Estimativa:** 3h
+- **Critério de aceite:** testes cobrem preço por veículo e por pessoa, adulto e criança, ida e volta, grupo acima do limite e a troca de temporada no primeiro e no último dia. Vale a data do serviço, não a da conversa. Data sem preço não fecha. Item "sob consulta" não gera preço. O valor do resumo enviado ao cliente vem sempre do cálculo.
+- **Estimativa:** 4h30
 - **Depende de:** M2-01, M2-03
 
 ### M2-06: Detectar horário ocupado

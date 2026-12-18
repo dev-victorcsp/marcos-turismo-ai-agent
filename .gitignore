@@ -181,6 +181,10 @@ cython_debug/
 .cursorindexingignore
 business_data.md
 
+# Na pasta data/, só o exemplo fictício entra no Git. Preços e parceiros ficam fora.
+data/*
+!data/business_data.example.md
+
 #Banco Locais: Conversas e telefones de turistas
 
 *.db*

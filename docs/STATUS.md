@@ -15,6 +15,7 @@
 - Separação entre `dev` (dados fictícios) e `prod` (recusa iniciar sem os dados reais).
 - 46 testes automáticos passando em 18/12/2026, também executados no GitHub a cada push.
 - Avaliação com o Gemini real: 54 de 57 respostas aprovadas em 18/12/2026, com 19 perguntas fictícias.
+- Primeiro levantamento do catálogo real, em rascunho fora do Git.
 - [SPEC](SPEC.md), [backlog](BACKLOG.md), ADRs e README de portfólio.
 
 ## Quebrado ou incompleto
@@ -52,7 +53,7 @@ Os motivos estão em `docs/decisoes/`.
 
 | O que falta | Quem resolve | O que trava |
 |---|---|---|
-| Catálogo e preços reais | Marcão | Uso com clientes |
+| Aprovação do catálogo: temporadas, preços em dúvida e horários | Marcão | Uso com clientes |
 | 15 a 20 perguntas reais com a resposta certa, sem dados pessoais | Marcão | Avaliação realista |
 | Verificação da empresa na Meta | Marcão | Entrada no WhatsApp |
 | Requisitos da coexistência, listados no [ADR-002](decisoes/ADR-002.md) | Victor e Marcão | M3 |
