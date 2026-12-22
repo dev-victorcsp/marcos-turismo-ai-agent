@@ -66,6 +66,42 @@ def test_dev_sem_dados_reais_usa_mock_e_avisa(monkeypatch, data_paths, caplog):
     assert "FICTÍCIOS" in caplog.text
 
 
+# --- tabelas por temporada -------------------------------------------------
+
+def test_baixa_e_alta_entram_junto_com_os_dados(monkeypatch, data_paths):
+    monkeypatch.setenv("APP_ENV", "prod")
+    data_paths.write_text("TRANSFERS", encoding="utf-8")
+    (data_paths.parent / "passeios_baixa.md").write_text("TABELA BAIXA\n", encoding="utf-8")
+    (data_paths.parent / "passeios_alta.md").write_text("TABELA ALTA\n", encoding="utf-8")
+    assert knowledge.load_business_data() == "TRANSFERS\n\nTABELA BAIXA\n\nTABELA ALTA"
+
+
+@pytest.mark.parametrize("unica, ausente", [
+    ("passeios_baixa.md", "passeios_alta.md"),
+    ("passeios_alta.md", "passeios_baixa.md"),
+])
+def test_uma_temporada_sozinha_falha_alto(monkeypatch, data_paths, unica, ausente):
+    monkeypatch.setenv("APP_ENV", "prod")
+    data_paths.write_text("TRANSFERS", encoding="utf-8")
+    (data_paths.parent / unica).write_text("TABELA", encoding="utf-8")
+    with pytest.raises(RuntimeError, match=ausente):
+        knowledge.load_business_data()
+
+
+def test_tabela_de_temporada_vazia_falha_alto(monkeypatch, data_paths):
+    monkeypatch.setenv("APP_ENV", "prod")
+    data_paths.write_text("TRANSFERS", encoding="utf-8")
+    (data_paths.parent / "passeios_baixa.md").write_text("TABELA", encoding="utf-8")
+    (data_paths.parent / "passeios_alta.md").write_text("  ", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="está vazio"):
+        knowledge.load_business_data()
+
+
+def test_prompt_escolhe_temporada_pela_data_do_passeio():
+    prompt = knowledge.build_system_instruction("x", datetime.now(timezone.utc))
+    assert "DATE OF THE TOUR decides which table applies" in prompt
+
+
 # --- format_now e build_system_instruction ---------------------------------
 
 def test_format_now_converte_utc_para_horario_da_bahia():

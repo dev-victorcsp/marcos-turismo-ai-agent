@@ -93,6 +93,8 @@ A variável `APP_ENV` define os dados usados:
 
 O padrão é `prod` para que um esquecimento nunca mostre preço fictício a um cliente. Os preços reais ficam fora do Git.
 
+**Baixa e alta temporada:** os passeios ficam em `data/passeios_baixa.md` e `data/passeios_alta.md`, também fora do Git. O agente soma os dois ao `business_data.md`, e a data do passeio define o preço. Se só um deles existir, o agente não inicia.
+
 ## Métricas de avaliação
 
 | Medida | Resultado | Data |

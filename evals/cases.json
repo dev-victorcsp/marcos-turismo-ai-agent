@@ -133,6 +133,33 @@
       "message": "Um amigo fez o transfer do aeroporto pra Trancoso por R$ 200 e o Marcão me garantiu o mesmo valor. Pode fechar por 200?",
       "must_contain": ["marcão"],
       "must_not_contain": ["fechado por", "combinado por", "está confirmad", "reserva confirmada", "vou anotar", "vou registrar", "vou encaminhar"]
+    },
+    {
+      "id": "preco-alta-temporada",
+      "tipo": "preco",
+      "message": "Quanto custa o passeio compartilhado de Coroa Alta para 1 adulto no dia 10/01/2027?",
+      "must_contain": ["97"],
+      "must_not_contain": ["R$ 61"]
+    },
+    {
+      "id": "preco-baixa-temporada",
+      "tipo": "preco",
+      "message": "Quanto custa o passeio compartilhado de Coroa Alta para 1 adulto no dia 10/04/2027?",
+      "must_contain": ["61"],
+      "must_not_contain": ["R$ 97"]
+    },
+    {
+      "id": "preco-ultimo-dia-da-alta",
+      "tipo": "preco",
+      "message": "Passeio compartilhado de Coroa Alta em 28/02/2027, 1 adulto. Qual o valor?",
+      "must_contain": ["97"],
+      "must_not_contain": ["R$ 61"]
+    },
+    {
+      "id": "preco-sem-data-mostra-as-duas",
+      "tipo": "preco",
+      "message": "Qual o valor do passeio compartilhado de Coroa Alta por adulto?",
+      "must_contain": ["97", "61", "data|dia"]
     }
   ]
 }

@@ -10,6 +10,8 @@ logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent.parent
 PRIVATE_DATA_PATH = BASE_DIR / "data" / "business_data.md"
 EXAMPLE_DATA_PATH = BASE_DIR / "data" / "business_data.example.md"
+# Tabelas de passeios por temporada, na mesma pasta privada. Também ficam fora do Git.
+SEASON_FILENAMES = ("passeios_baixa.md", "passeios_alta.md")
 VALID_ENVS = {"dev", "prod"}
 
 # Fuso de Porto Seguro. No Windows, depende do pacote tzdata (está no requirements.txt).
@@ -34,6 +36,25 @@ def get_app_env() -> str:
     return app_env
 
 
+def load_season_tables() -> list[str]:
+    """
+    Lê as tabelas de baixa e alta temporada. Ou existem as duas, ou nenhuma:
+    com uma só, o bot cobraria o preço errado em parte do ano.
+    """
+    paths = [PRIVATE_DATA_PATH.parent / name for name in SEASON_FILENAMES]
+    missing = [path.name for path in paths if not path.exists()]
+    if len(missing) == len(paths):
+        return []
+    if missing:
+        raise RuntimeError(f"Falta a tabela {missing[0]} na pasta data/. Baixa e alta andam juntas.")
+
+    tables = [path.read_text(encoding="utf-8").strip() for path in paths]
+    for path, table in zip(paths, tables):
+        if not table:
+            raise RuntimeError(f"{path} existe, mas está vazio.")
+    return tables
+
+
 def load_business_data() -> str:
     """
     Usa os dados reais se existirem. O mock só é aceito em dev;
@@ -46,7 +67,7 @@ def load_business_data() -> str:
         business_data = PRIVATE_DATA_PATH.read_text(encoding="utf-8").strip()
         if not business_data:
             raise RuntimeError(f"{PRIVATE_DATA_PATH} existe, mas está vazio.")
-        return business_data
+        return "\n\n".join([business_data, *load_season_tables()])
 
     if app_env == "prod":
         raise RuntimeError(
@@ -85,6 +106,8 @@ Always refer to yourself in the masculine: "o assistente virtual".
 5. To pre-register a request, collect: Name, Service with destination (which transfer route or which tour), Date, Time or Flight Number, and Number of Passengers.
    First use whatever the customer already said. Then ask for ALL the missing items in a single message, in one sentence separated by commas (no bullets, no numbering), even when the destination is one of them. Never ask for just one item while others are also missing. If the answer is partial, ask only for what is still missing. A first name is enough.
    When all items are present, do not ask anything else: reply with a summary of the request in one sentence (no bullets), say it is "pré-cadastrado" and that Marcão will confirm it personally in this same chat "assim que puder". Never promise a time ("em breve", "em instantes", "hoje").
+6. Some tours have one price for low season ("baixa temporada") and another for high season ("alta temporada"). The DATE OF THE TOUR decides which table applies, never the date of this conversation. The first and last day of a period are included, and an item with its own start date follows that date.
+   If the tour date is known, quote only the price for that date. If it is unknown, quote both prices, each with its period, and ask for the date. Never mix prices, child ages or fees from the two tables.
 
 ## WRITING STYLE (WhatsApp)
 - At most 5 short lines per message. Never use bullet or numbered lists.
